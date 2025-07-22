@@ -1,0 +1,23 @@
+{
+    "name": "jobins/events",
+    "autoload": {
+        "psr-4": {
+            "JoBins\\Events\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "JoBins\\Events\\Tests\\": "tests/"
+        }
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.4"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "JoBins\\Events\\JoBinsEventServiceProvider"
+            ]
+        }
+    }
+}
