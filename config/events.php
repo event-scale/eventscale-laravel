@@ -5,7 +5,7 @@ return [
 
     'connections' => [
         'eventbridge' => [
-            'source'   => 'JoBins.Core',
+            'source'   => env('EVENT_DRIVER_SOURCE', 'JoBins.Core'),
             'endpoint' => env('AWS_EVENTBRIDGE_ENDPOINT', 'http://localhost:4566'),
             'key'      => env('AWS_EVENTBRIDGE_ACCESS_KEY_ID', 'test'),
             'secret'   => env('AWS_EVENTBRIDGE_SECRET_ACCESS_KEY', 'test'),

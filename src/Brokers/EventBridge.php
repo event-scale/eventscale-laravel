@@ -31,7 +31,7 @@ class EventBridge
         $this->client->putEvents([
             'Entries' => [
                 [
-                    'Source'       => config('aws.eventbridge.source'),
+                    'Source'       => config('events.connections.eventbridge.source'),
                     'DetailType'   => $detailType,
                     'Detail'       => json_encode($detail),
                     'EventBusName' => $bus,

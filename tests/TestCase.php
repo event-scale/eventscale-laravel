@@ -24,12 +24,9 @@ class TestCase extends BaseTestCase
             'prefix'                  => '',
         ], 'constraints_set');
 
-        $app['config']->set('events.connections.eventbridge', [
-            'endpoint' => 'localhost:4566', // Fake Host
-            'key'      => 'test',
-            'secret'   => 'test',
-            'region'   => 'us-east-1',
-        ]);
+        $config = require __DIR__.'/../config/events.php';
+
+        $app['config']->set('events', $config);
     }
 
     protected function setUpDatabase($app): void

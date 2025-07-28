@@ -11,6 +11,10 @@ class JoBinsEventServiceProvider extends ServiceProvider
         app('queue')->extend('sqsEvent', function () {
             return new SqsEventConnector();
         });
+
+        $this->publishes([
+            __DIR__.'/../config/events.php' => config_path('events.php'),
+        ]);
     }
 
     public function register(): void
