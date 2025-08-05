@@ -20,8 +20,10 @@ return [
                 [
                     'name'         => $eventBridgeRuleName,
                     'eventPattern' => json_encode([
-                        'JoBins.Core',
-                        'JoBins.API',
+                        'source' => [
+                            'JoBins.Core',
+                            'JoBins.API',
+                        ]
                     ]),
                     'state'        => 'ENABLED',
                     'eventBusName' => 'default',
