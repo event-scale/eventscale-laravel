@@ -10,7 +10,7 @@ class EventBridge
 
     public function __construct()
     {
-        $this->client = new EventBridgeClient([
+        $this->client = new EventBridgeClient(array_filter([
             'region'      => config('events.connections.eventbridge.region'),
             'version'     => 'latest',
             'endpoint'    => config('events.connections.eventbridge.endpoint'),
@@ -18,12 +18,17 @@ class EventBridge
                 'key'    => config('events.connections.eventbridge.key'),
                 'secret' => config('events.connections.eventbridge.secret'),
             ],
-        ]);
+        ]));
     }
 
     public static function new(): self
     {
         return new static();
+    }
+
+    public function getClient(): EventBridgeClient
+    {
+        return $this->client;
     }
 
     public function send(array $detail, string $detailType, string $bus = 'default'): void
