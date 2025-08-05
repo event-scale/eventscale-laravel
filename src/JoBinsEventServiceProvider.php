@@ -3,6 +3,7 @@
 namespace JoBins\Events;
 
 use Illuminate\Support\ServiceProvider;
+use JoBins\Events\Console\SettingSyncCommand;
 
 class JoBinsEventServiceProvider extends ServiceProvider
 {
@@ -14,6 +15,10 @@ class JoBinsEventServiceProvider extends ServiceProvider
 
         $this->publishes([
             __DIR__.'/../config/events.php' => config_path('events.php'),
+        ]);
+
+        $this->commands([
+            SettingSyncCommand::class,
         ]);
     }
 
