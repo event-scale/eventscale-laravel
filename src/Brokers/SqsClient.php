@@ -4,7 +4,7 @@ namespace JoBins\Events\Brokers;
 
 use Aws\Exception\AwsException;
 use Aws\Result;
-use \Aws\Sqs\SqsClient as BaseSqsClient;
+use Aws\Sqs\SqsClient as BaseSqsClient;
 
 class SqsClient
 {
@@ -38,9 +38,10 @@ class SqsClient
                 return $this->client->createQueue([
                     'QueueName'  => $queueName,
                     'Attributes' => [
-                        'FifoQueue'         => 'true',
-                        'DelaySeconds'      => '0',
-                        'VisibilityTimeout' => '30',
+                        'FifoQueue'                 => 'true',
+                        'DelaySeconds'              => '0',
+                        'VisibilityTimeout'         => '30',
+                        'ContentBasedDeduplication' => 'true'
                     ],
                 ]);
             }
@@ -49,11 +50,22 @@ class SqsClient
         }
     }
 
-    public function toQueueArn(string $queueName): string
+    public function getQueueArn(string $queueName): string
     {
-        $result   = $this->createQueueIfNotExist($queueName);
-        $queueURl = $result->toArray()['QueueUrl'];
+        $queueUrl = $this->getQueueUrl($queueName);
 
-        return $this->client->getQueueArn($queueURl);
+        return $this->client->getQueueArn($queueUrl);
+    }
+
+    public function getQueueUrl(string $queueName)
+    {
+        $result = $this->createQueueIfNotExist($queueName);
+
+        return $result->toArray()['QueueUrl'];
+    }
+
+    public function getClient()
+    {
+        return $this->client;
     }
 }

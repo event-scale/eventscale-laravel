@@ -2,7 +2,7 @@
 
 use JoBins\Events\Brokers\SqsClient;
 
-$eventBridgeRuleName     = env('AWS_EVENTBRIDGE_RULE', 'ListenJoBinsEvents');
+$eventBridgeRuleName     = env('AWS_EVENTBRIDGE_RULE', 'jobins-events-rule');
 $eventBridgeSqsQueueName = env('AWS_EVENTBRIDGE_SQS_QUEUE', 'jobins-events-queue').'.fifo';
 
 return [
@@ -16,6 +16,12 @@ return [
             'secret'   => env('AWS_EVENTBRIDGE_SECRET_ACCESS_KEY', 'test'),
             'region'   => env('AWS_EVENTBRIDGE_REGION', 'us-east-1'),
 
+            'resources' => [
+                'sqs' => [
+                    'queue' => $eventBridgeSqsQueueName,
+                ],
+            ],
+
             'rules' => [
                 [
                     'name'         => $eventBridgeRuleName,
@@ -23,7 +29,7 @@ return [
                         'source' => [
                             'JoBins.Core',
                             'JoBins.API',
-                        ]
+                        ],
                     ]),
                     'state'        => 'ENABLED',
                     'eventBusName' => 'default',
@@ -37,11 +43,27 @@ return [
                     'targets'      => [
                         [
                             'id'            => 'TargetSQSQueue',
-                            'arn'           => fn() => SqsClient::new()->toQueueArn($eventBridgeSqsQueueName),
+                            'arn'           => fn () => SqsClient::new()->getQueueArn($eventBridgeSqsQueueName),
                             'sqsParameters' => [
                                 'messageGroupId' => 'default',
                             ],
                         ],
+                    ],
+                ],
+            ],
+
+            'policy' => [
+                'version'   => '2012-10-17',
+                'id'        => 'EventBridgeSQSPolicy',
+                'statement' => [
+                    [
+                        'sid'       => 'AllowEventBridgeSendMessage',
+                        'effect'    => 'Allow',
+                        'principal' => [
+                            'Service' => 'events.amazonaws.com',
+                        ],
+                        'action'    => 'sqs:SendMessage',
+                        'resource'  => fn () => SqsClient::new()->getQueueArn($eventBridgeSqsQueueName),
                     ],
                 ],
             ],

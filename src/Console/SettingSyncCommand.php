@@ -5,6 +5,7 @@ namespace JoBins\Events\Console;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 use JoBins\Events\Brokers\EventBridge;
+use JoBins\Events\Brokers\SqsClient;
 
 class SettingSyncCommand extends Command
 {
@@ -12,10 +13,28 @@ class SettingSyncCommand extends Command
 
     public function handle(): void
     {
+        $this->syncQueue();
         $this->syncRules();
 
         $this->syncTargets();
         $this->info("Event Settings Sync Completed.");
+    }
+
+    protected function syncQueue(): void
+    {
+        $queueName  = config('events.connections.eventbridge.resources.sqs.queue');
+        $attributes = config('events.connections.eventbridge.policy');
+
+        $queueURL = SqsClient::new()->getQueueUrl($queueName);
+
+        SqsClient::new()
+            ->getClient()
+            ->setQueueAttributes([
+                'QueueUrl'   => $queueURL,
+                'Attributes' => [
+                    'Policy' => json_encode($this->prepareAttributes($attributes))
+                ],
+            ]);
     }
 
     protected function syncRules(): void
